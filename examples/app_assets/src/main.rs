@@ -55,7 +55,8 @@ fn main() {
                 let view = cx.new(|_| Example);
                 // The first level on the window must be Root.
                 cx.new(|cx| Root::new(view, window, cx))
-            })?;
+            })
+            .await?;
 
             Ok::<_, anyhow::Error>(())
         })

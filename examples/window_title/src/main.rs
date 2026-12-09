@@ -55,7 +55,8 @@ fn main() {
             cx.open_window(window_options, |window, cx| {
                 let view = cx.new(|_| Example);
                 cx.new(|cx| Root::new(view, window, cx))
-            })?;
+            })
+            .await?;
 
             Ok::<_, anyhow::Error>(())
         })

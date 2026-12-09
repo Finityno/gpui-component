@@ -122,18 +122,22 @@ pub fn create_new_window_with_size<F, E>(
         };
 
         let window = cx
-            .open_window(options, |window, cx| {
-                let view = crate_view_fn(window, cx);
-                let story_root = cx.new(|cx| StoryRoot::new(title.clone(), view, window, cx));
+            .open_window(options, {
+                let title = title.clone();
+                move |window, cx| {
+                    let view = crate_view_fn(window, cx);
+                    let story_root = cx.new(|cx| StoryRoot::new(title, view, window, cx));
 
-                // Set focus to the StoryRoot to enable it's actions.
-                let focus_handle = story_root.focus_handle(cx);
-                window.defer(cx, move |window, cx| {
-                    focus_handle.focus(window, cx);
-                });
+                    // Set focus to the StoryRoot to enable it's actions.
+                    let focus_handle = story_root.focus_handle(cx);
+                    window.defer(cx, move |window, cx| {
+                        focus_handle.focus(window, cx);
+                    });
 
-                cx.new(|cx| Root::new(story_root, window, cx))
+                    cx.new(|cx| Root::new(story_root, window, cx))
+                }
             })
+            .await
             .expect("failed to open window");
 
         window

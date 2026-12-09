@@ -631,7 +631,8 @@ fn main() {
 
                 let view = cx.new(|cx| SystemMonitor::new(window, cx));
                 cx.new(|cx| Root::new(view, window, cx))
-            })?;
+            })
+            .await?;
 
             Ok::<_, anyhow::Error>(())
         })

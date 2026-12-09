@@ -33,7 +33,8 @@ fn main() {
                     // You can refine the root view style by yourself.
                     Root::new(view, window, cx).bg(cx.theme().background)
                 })
-            })?;
+            })
+            .await?;
 
             Ok::<_, anyhow::Error>(())
         })
