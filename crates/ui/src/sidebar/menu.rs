@@ -9,7 +9,7 @@ use crate::{
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, InteractiveElement as _, IntoElement,
     ParentElement as _, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled,
-    Window, div, percentage, prelude::FluentBuilder,
+    Window, degrees, div, prelude::FluentBuilder,
 };
 use std::rc::Rc;
 
@@ -293,7 +293,7 @@ impl SidebarItem for SidebarMenuItem {
                                             Icon::new(IconName::ChevronRight)
                                                 .size_4()
                                                 .when(is_open, |this| {
-                                                    this.rotate(percentage(90. / 360.))
+                                                    this.rotate(degrees(90.))
                                                 }),
                                         )
                                         .on_click({

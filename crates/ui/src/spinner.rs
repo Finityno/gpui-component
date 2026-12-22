@@ -3,7 +3,7 @@ use std::time::Duration;
 use crate::{Icon, IconName, Sizable, Size};
 use gpui::{
     Animation, AnimationExt as _, App, Hsla, IntoElement, ParentElement, RenderOnce, Styled as _,
-    Transformation, Window, div, ease_in_out, percentage, prelude::FluentBuilder as _,
+    Transformation, Window, div, ease_in_out, prelude::FluentBuilder as _, turns,
 };
 
 /// A cycling loading spinner.
@@ -60,7 +60,7 @@ impl RenderOnce for Spinner {
                     .with_animation(
                         "circle",
                         Animation::new(self.speed).repeat().with_easing(ease_in_out),
-                        |this, delta| this.transform(Transformation::rotate(percentage(delta))),
+                        |this, delta| this.transform(Transformation::rotate(turns(delta))),
                     ),
             )
             .into_element()

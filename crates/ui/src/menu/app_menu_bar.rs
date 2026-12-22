@@ -7,7 +7,7 @@ use crate::{
 };
 use gpui::{
     App, AppContext as _, ClickEvent, Context, DismissEvent, Entity, Focusable,
-    InteractiveElement as _, IntoElement, KeyBinding, MouseButton, OwnedMenu, ParentElement,
+    InteractiveElement as _, IntoElement, KeyBinding, Menu, MouseButton, ParentElement,
     Render, SharedString, StatefulInteractiveElement, Styled, Subscription, Window, anchored,
     deferred, div, prelude::FluentBuilder, px,
 };
@@ -115,7 +115,7 @@ pub(super) struct AppMenu {
     menu_bar: Entity<AppMenuBar>,
     ix: usize,
     name: SharedString,
-    menu: OwnedMenu,
+    menu: Menu,
     popup_menu: Option<Entity<PopupMenu>>,
 
     _subscription: Option<Subscription>,
@@ -124,7 +124,7 @@ pub(super) struct AppMenu {
 impl AppMenu {
     pub(super) fn new(
         ix: usize,
-        menu: &OwnedMenu,
+        menu: &Menu,
         menu_bar: Entity<AppMenuBar>,
         cx: &mut App,
     ) -> Entity<Self> {

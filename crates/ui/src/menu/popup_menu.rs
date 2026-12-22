@@ -10,7 +10,7 @@ use gpui::{
     ParentElement, Pixels, Render, ScrollHandle, SharedString, StatefulInteractiveElement, Styled,
     WeakEntity, Window, anchored, div, prelude::FluentBuilder, px, rems,
 };
-use gpui::{ClickEvent, Half, MouseDownEvent, OwnedMenuItem, Point, Subscription};
+use gpui::{ClickEvent, Half, MouseDownEvent, Point, Subscription};
 use std::rc::Rc;
 
 const CONTEXT: &str = "PopupMenu";
@@ -670,25 +670,25 @@ impl PopupMenu {
         cx: &mut Context<Self>,
     ) -> Self
     where
-        I: Into<OwnedMenuItem>,
+        I: Into<gpui::MenuItem>,
     {
         for item in items {
             match item.into() {
-                OwnedMenuItem::Action {
+                gpui::MenuItem::Action {
                     name,
                     action,
                     checked,
                     ..
                 } => self = self.menu_with_check(name, checked, action.boxed_clone()),
-                OwnedMenuItem::Separator => {
+                gpui::MenuItem::Separator => {
                     self = self.separator();
                 }
-                OwnedMenuItem::Submenu(submenu) => {
+                gpui::MenuItem::Submenu(submenu) => {
                     self = self.submenu(submenu.name, window, cx, move |menu, window, cx| {
                         menu.with_menu_items(submenu.items.clone(), window, cx)
                     })
                 }
-                OwnedMenuItem::SystemMenu(_) => {}
+                gpui::MenuItem::SystemMenu(_) => {}
             }
         }
 
