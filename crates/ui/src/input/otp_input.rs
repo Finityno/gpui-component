@@ -1,8 +1,8 @@
 use gpui::{
     AnyElement, App, AppContext as _, Context, Empty, Entity, EventEmitter, FocusHandle, Focusable,
     InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, ParentElement as _,
-    Render, RenderOnce, SharedString, Styled as _, Subscription, Window, div,
-    prelude::FluentBuilder, px,
+    Render, RenderOnce, SharedString, Styled as _, Subscription, Window, canvas,
+    fill, prelude::FluentBuilder, px,
 };
 
 use super::{InputEvent, blink_cursor::BlinkCursor};
@@ -220,7 +220,9 @@ impl Sizable for OtpInput {
 impl RenderOnce for OtpInput {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let state = self.state.read(cx);
-        let blink_show = state.blink_cursor.read(cx).visible();
+        let caret_visible = state.blink_cursor.read(cx).visible();
+        let blink = state.blink_cursor.read(cx).blink();
+        let caret_color = cx.theme().caret;
         let is_focused = state.focus_handle.is_focused(window);
 
         let text_size = match self.size {
@@ -293,13 +295,23 @@ impl RenderOnce for OtpInput {
                                 this.child(c.to_string())
                             }
                         }
-                        None => this.when(is_input_focused && blink_show, |this| {
+                        None => this.when(is_input_focused && caret_visible, |this| {
                             this.child(
-                                div()
-                                    .h_4()
-                                    .w_0()
-                                    .border_l_3()
-                                    .border_color(cx.theme().caret),
+                                canvas(
+                                    |_, _, _| (),
+                                    move |bounds, _, window, _| {
+                                        let caret = fill(bounds, caret_color);
+                                        match blink {
+                                            Some(blink) => window
+                                                .with_opacity_cycle(blink, |window| {
+                                                    window.paint_quad(caret)
+                                                }),
+                                            None => window.paint_quad(caret),
+                                        }
+                                    },
+                                )
+                                .h_4()
+                                .w(px(3.)),
                             )
                         }),
                     })
@@ -321,5 +333,50 @@ impl RenderOnce for OtpInput {
                         .map(|inputs| h_flex().items_center().gap_1().children(inputs)),
                 ),
             )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{OtpInput, OtpState};
+    use gpui::{
+        AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render,
+        RequestFrameOptions, TestAppContext, Window, div,
+    };
+
+    struct OtpView(Entity<OtpState>);
+
+    impl Render for OtpView {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().child(OtpInput::new(&self.0))
+        }
+    }
+
+    /// Its caret blinks as a text input's does, by the window and not by
+    /// drawing the input again.
+    #[gpui::test]
+    fn the_window_can_blink_the_caret_of_an_empty_field(cx: &mut TestAppContext) {
+        cx.update(crate::init);
+        let mut state = None;
+        let (_, cx) = cx.add_window_view(|window, cx| {
+            let otp = cx.new(|cx| OtpState::new(6, window, cx));
+            state = Some(otp.clone());
+            let view = cx.new(|_| OtpView(otp));
+            crate::Root::new(view, window, cx)
+        });
+        let state = state.expect("otp state");
+        let handle = cx.update(|window, _| window.window_handle());
+        let test_window = cx.test_window(handle);
+        test_window.show_lifted_quads();
+        cx.update(|window, _| window.activate_window());
+        state.update_in(cx, |state, window, cx| state.focus(window, cx));
+        cx.run_until_parked();
+        test_window.simulate_frame_request(RequestFrameOptions::default());
+        assert_eq!(test_window.lifted_quads(), 1);
+
+        state.update_in(cx, |state, window, cx| state.set_value("123456", window, cx));
+        cx.run_until_parked();
+        test_window.simulate_frame_request(RequestFrameOptions::default());
+        assert_eq!(test_window.lifted_quads(), 0, "a full code shows no caret");
     }
 }
