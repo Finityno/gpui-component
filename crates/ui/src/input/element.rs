@@ -1601,7 +1601,13 @@ impl Element for TextElement {
                             && cursor_bounds.bottom() > input_bounds.top()
                             && cursor_bounds.top() < input_bounds.bottom();
                         if cursor_intersects_viewport {
-                            window.paint_quad(fill(cursor_bounds, cx.theme().caret));
+                            let caret = fill(cursor_bounds, cx.theme().caret);
+                            let blink = self.state.read(cx).blink_cursor.read(cx).blink();
+                            match blink {
+                                Some(blink) => window
+                                    .with_opacity_cycle(blink, |window| window.paint_quad(caret)),
+                                None => window.paint_quad(caret),
+                            }
                         }
                     }
                 }

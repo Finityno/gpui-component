@@ -650,17 +650,16 @@ impl InputState {
             // With view retention on, the view is drawn again already: the
             // text element reads the blink cursor while this view is built.
             // Notifying as well would build every view that reads this
-            // state on each blink. Without retention it is still needed, as
-            // a cached view around the input only knows about notified views.
+            // state when the caret starts or stops blinking. Without retention
+            // it is still needed, as a cached view around the input only knows
+            // about notified views.
             cx.observe(&blink_cursor, |_, _, cx| {
                 if !cx.view_retention() {
                     cx.notify();
                 }
             }),
             // Blink the cursor while the window is active and shown, and hold
-            // it still otherwise: a focused input in a background or
-            // minimized window would wake and redraw the window twice a
-            // second indefinitely.
+            // it still otherwise.
             cx.observe_window_activation(window, |input, window, cx| {
                 input.update_blinking(window, cx);
             }),

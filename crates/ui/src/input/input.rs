@@ -627,55 +627,60 @@ mod tests {
         assert_eq!(value(&view, cx), "ab");
     }
 
-    fn caret_shown(view: &Entity<InputView>, cx: &mut VisualTestContext) -> bool {
-        view.read_with(cx, |view, cx| view.state.read(cx).blink_cursor.read(cx).visible())
+    /// Whether the caret is drawn, and whether it blinks.
+    fn caret(view: &Entity<InputView>, cx: &mut VisualTestContext) -> (bool, bool) {
+        view.read_with(cx, |view, cx| {
+            let blink_cursor = view.state.read(cx).blink_cursor.read(cx);
+            (blink_cursor.visible(), blink_cursor.blink().is_some())
+        })
     }
 
     /// A focused input blinks only while its window is active: focusing it
     /// in a background window, or the window losing activation, holds the
-    /// caret still with no timer running.
+    /// caret still. The window runs the blink, so the input is told of none.
     #[gpui::test]
     fn test_caret_blinks_only_in_the_active_window(cx: &mut TestAppContext) {
         let (view, cx) = build(cx);
         let state = view.read_with(cx, |view, _| view.state.clone());
-        let blinks = Rc::new(Cell::new(0));
+        let notifications = Rc::new(Cell::new(0));
         let blink_cursor = state.read_with(cx, |state, _| state.blink_cursor.clone());
         let _subscription = cx.update({
-            let blinks = blinks.clone();
-            |_, cx| cx.observe(&blink_cursor, move |_, _| blinks.set(blinks.get() + 1))
+            let notifications = notifications.clone();
+            |_, cx| {
+                cx.observe(&blink_cursor, move |_, _| {
+                    notifications.set(notifications.get() + 1)
+                })
+            }
         });
         let interval = std::time::Duration::from_millis(500);
 
         cx.deactivate_window();
         state.update_in(cx, |state, window, cx| state.focus(window, cx));
         cx.run_until_parked();
-        let held = blinks.get();
         cx.executor().advance_clock(interval * 6);
         cx.run_until_parked();
-        assert_eq!(blinks.get(), held, "no blinking in a background window");
-        assert!(caret_shown(&view, cx), "but the caret is drawn");
+        assert_eq!(caret(&view, cx), (true, false), "drawn and still in a background window");
 
         cx.update(|window, _| window.activate_window());
         cx.run_until_parked();
-        let active = blinks.get();
-        cx.executor().advance_clock(interval * 4);
+        assert_eq!(caret(&view, cx), (true, true), "blinks once activated");
+        let active = notifications.get();
+        cx.executor().advance_clock(interval * 20);
         cx.run_until_parked();
-        assert!(blinks.get() >= active + 4, "blinks once activated");
+        assert_eq!(notifications.get(), active, "and notifies nobody while it does");
 
         cx.deactivate_window();
-        let held = blinks.get();
         cx.executor().advance_clock(interval * 6);
         cx.run_until_parked();
-        assert!(blinks.get() <= held + 1, "stops when the window is deactivated");
-        assert!(caret_shown(&view, cx), "the caret stays drawn");
+        assert_eq!(caret(&view, cx), (true, false), "drawn and still once deactivated");
     }
 
     /// With view retention on, nothing notifies the input when its caret
-    /// blinks: the text element reads the caret as it paints, and that read
-    /// alone must draw the window again, building the input and painting the
-    /// caret's new state.
+    /// starts to blink: the text element reads the caret as it paints, and
+    /// that read alone must draw the window again, building the input and
+    /// painting the caret's new state. The blinks after it draw nothing.
     #[gpui::test]
-    fn test_caret_blink_redraws_with_view_retention(cx: &mut TestAppContext) {
+    fn test_caret_starting_to_blink_redraws_with_view_retention(cx: &mut TestAppContext) {
         cx.update(|cx| cx.set_view_retention(true));
         let (view, cx) = build(cx);
         let state = view.read_with(cx, |view, _| view.state.clone());
@@ -684,18 +689,53 @@ mod tests {
         cx.run_until_parked();
         let interval = std::time::Duration::from_millis(500);
 
-        for blink in 0..4 {
+        for edit in 0..4 {
+            state.update(cx, |state, cx| state.pause_blink_cursor(cx));
+            cx.run_until_parked();
+            assert_eq!(caret(&view, cx), (true, false), "edit {edit} holds the caret");
             cx.update(|window, _| window.reset_frame_work_stats(false));
-            let shown = caret_shown(&view, cx);
             cx.executor().advance_clock(interval);
             cx.run_until_parked();
-            assert_ne!(caret_shown(&view, cx), shown, "blink {blink} toggled");
+            assert_eq!(caret(&view, cx), (true, true), "edit {edit}: blinks again");
             let work = cx.update(|window, _| window.frame_work_stats());
-            assert!(work.frames > 0, "blink {blink} drew no frame: {work:?}");
+            assert!(work.frames > 0, "edit {edit}: the blink drew no frame: {work:?}");
             assert!(
                 work.views_rendered > 0,
-                "blink {blink} drew the input again from the last frame, caret and all: {work:?}"
+                "edit {edit}: drew the input again from the last frame, caret and all: {work:?}"
             );
+            cx.update(|window, _| window.reset_frame_work_stats(false));
+            cx.executor().advance_clock(interval * 20);
+            cx.run_until_parked();
+            let work = cx.update(|window, _| window.frame_work_stats());
+            assert_eq!(work.frames, 0, "edit {edit}: blinking drew frames: {work:?}");
+        }
+    }
+
+    /// The caret is painted so that a platform which blinks quads itself can
+    /// take it, wherever the text puts it; held after an edit, it is drawn
+    /// with everything else.
+    #[gpui::test]
+    fn test_the_window_can_blink_the_caret_itself(cx: &mut TestAppContext) {
+        let (view, cx) = build(cx);
+        let state = view.read_with(cx, |view, _| view.state.clone());
+        let handle = cx.update(|window, _| window.window_handle());
+        let test_window = cx.test_window(handle);
+        test_window.show_lifted_quads();
+        cx.update(|window, _| window.activate_window());
+        state.update_in(cx, |state, window, cx| state.focus(window, cx));
+        cx.run_until_parked();
+
+        for text in ["", "i", "il", "ilm", "ilm\nW", "ilm\nWq."] {
+            state.update_in(cx, |state, window, cx| state.set_value(text, window, cx));
+            state.update(cx, |state, cx| state.pause_blink_cursor(cx));
+            cx.run_until_parked();
+            test_window.simulate_frame_request(gpui::RequestFrameOptions::default());
+            assert_eq!(test_window.lifted_quads(), 0, "held after {text:?}");
+
+            cx.executor().advance_clock(std::time::Duration::from_millis(300));
+            cx.run_until_parked();
+            test_window.simulate_frame_request(gpui::RequestFrameOptions::default());
+            assert_eq!(test_window.lifted_quads(), 1, "blinking after {text:?}");
         }
     }
 
@@ -755,20 +795,21 @@ mod tests {
         }
     }
 
-    /// With view retention on, a blink builds only the input state view, and
+    /// With view retention on, a caret that starts to blink builds only the
+    /// input state view, and
     /// the views around it (composer, chat panel, workspace) are drawn again
     /// around it, as in the app's window.
     #[gpui::test]
-    fn test_caret_blink_builds_only_the_input(cx: &mut TestAppContext) {
-        caret_blink_builds_only_the_input(cx, PanelShape::Plain);
+    fn test_caret_change_builds_only_the_input(cx: &mut TestAppContext) {
+        caret_change_builds_only_the_input(cx, PanelShape::Plain);
     }
 
     /// The same, with an overlay deferred in the panel around the composer.
     #[gpui::test]
-    fn test_caret_blink_builds_only_the_input_beside_a_deferred_overlay(
+    fn test_caret_change_builds_only_the_input_beside_a_deferred_overlay(
         cx: &mut TestAppContext,
     ) {
-        caret_blink_builds_only_the_input(cx, PanelShape::DeferredOverlay);
+        caret_change_builds_only_the_input(cx, PanelShape::DeferredOverlay);
     }
 
     /// The same, with the composer itself drawn deferred by the panel: the
@@ -776,8 +817,8 @@ mod tests {
     /// the workspace are drawn again whole, and only the composer is drawn
     /// again around the input.
     #[gpui::test]
-    fn test_caret_blink_builds_only_the_input_in_a_deferred_composer(cx: &mut TestAppContext) {
-        caret_blink_builds_only_the_input(cx, PanelShape::DeferredComposer);
+    fn test_caret_change_builds_only_the_input_in_a_deferred_composer(cx: &mut TestAppContext) {
+        caret_change_builds_only_the_input(cx, PanelShape::DeferredComposer);
     }
 
     #[derive(Clone, Copy, PartialEq, Debug)]
@@ -787,7 +828,7 @@ mod tests {
         DeferredComposer,
     }
 
-    fn caret_blink_builds_only_the_input(cx: &mut TestAppContext, shape: PanelShape) {
+    fn caret_change_builds_only_the_input(cx: &mut TestAppContext, shape: PanelShape) {
         cx.update(crate::init);
         cx.update(|cx| cx.set_view_retention(true));
         let counts: [Rc<Cell<usize>>; 3] = Default::default();
@@ -831,7 +872,13 @@ mod tests {
             cx.run_until_parked();
         }
 
-        for blink in 0..4 {
+        let handle = cx.update(|window, _| window.window_handle());
+        let test_window = cx.test_window(handle);
+        test_window.show_lifted_quads();
+
+        for edit in 0..4 {
+            state.update(cx, |state, cx| state.pause_blink_cursor(cx));
+            cx.run_until_parked();
             cx.update(|window, _| window.reset_frame_work_stats(false));
             let before: Vec<usize> = counts.iter().map(|count| count.get()).collect();
             cx.executor().advance_clock(interval);
@@ -843,13 +890,15 @@ mod tests {
                 .zip(&before)
                 .map(|(count, before)| count.get() - before)
                 .collect();
-            assert_eq!(built, vec![0, 0, 0], "blink {blink} built a view around the input: {work:?} {reasons:?}");
-            assert_eq!(work.views_rendered, 1, "blink {blink}: {work:?} {reasons:?}");
+            assert_eq!(built, vec![0, 0, 0], "edit {edit} built a view around the input: {work:?} {reasons:?}");
+            assert_eq!(work.views_rendered, 1, "edit {edit}: {work:?} {reasons:?}");
             // The root, workspace, panel and composer, drawn again around it;
             // only the composer when it is deferred, the rest drawn again
             // whole.
             let spliced = if shape == PanelShape::DeferredComposer { 1 } else { 4 };
-            assert_eq!(work.views_spliced, spliced, "blink {blink}: {work:?} {reasons:?}");
+            assert_eq!(work.views_spliced, spliced, "edit {edit}: {work:?} {reasons:?}");
+            test_window.simulate_frame_request(gpui::RequestFrameOptions::default());
+            assert_eq!(test_window.lifted_quads(), 1, "edit {edit}: the caret on screen blinks");
         }
     }
 }

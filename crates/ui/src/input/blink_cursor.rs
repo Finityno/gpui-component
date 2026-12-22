@@ -1,6 +1,6 @@
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-use gpui::{Context, Pixels, Task, px};
+use gpui::{Context, OpacityCycle, Pixels, Task, px};
 
 static INTERVAL: Duration = Duration::from_millis(500);
 static PAUSE_DELAY: Duration = Duration::from_millis(300);
@@ -11,84 +11,58 @@ pub(super) const CURSOR_WIDTH: Pixels = px(1.5);
 #[cfg(target_os = "macos")]
 pub(super) const CURSOR_WIDTH: Pixels = px(1.5);
 
-/// To manage the Input cursor blinking.
+/// Decides how the caret of an input is painted: steadily, or blinking.
 ///
-/// It will start blinking with a interval of 500ms.
-/// Every loop will notify the view to update the `visible`, and Input will observe this update to touch repaint.
-///
-/// The input painter will check if this in visible state, then it will draw the cursor.
+/// The window runs the blink itself (see [`OpacityCycle::blink`]), so this
+/// notifies when the caret starts or stops blinking and not on each blink.
 pub(crate) struct BlinkCursor {
-    visible: bool,
-    paused: bool,
-    /// Whether the toggle task is running, so that starting again (window
-    /// activation and visibility can both report one return) leaves it be.
-    blinking: bool,
-    /// Whether the window is in the background or hidden: the cursor is
-    /// drawn and held still, with no timer, until resumed.
+    caret: Caret,
+    /// Whether the window is in the background or hidden: the caret is drawn
+    /// and held still until resumed.
     suspended: bool,
-    epoch: usize,
+}
 
-    _task: Task<()>,
+enum Caret {
+    /// The input never had focus.
+    Hidden,
+    Steady,
+    /// Held visible after an edit, until the task starts the blink.
+    Paused { _resume: Task<()> },
+    /// Visible for [`INTERVAL`] from `since`, hidden for the next, and so on.
+    Blinking { since: Instant },
 }
 
 impl BlinkCursor {
     pub fn new() -> Self {
         Self {
-            visible: false,
-            paused: false,
-            blinking: false,
+            caret: Caret::Hidden,
             suspended: false,
-            epoch: 0,
-            _task: Task::ready(()),
         }
     }
 
-    /// Start the blinking
+    /// Start the blinking, the caret shown at once. One that blinks already
+    /// keeps its time, and a paused one resumes by itself.
     pub fn start(&mut self, cx: &mut Context<Self>) {
-        if self.suspended {
-            if !self.visible {
-                self.visible = true;
-                cx.notify();
-            }
-            return;
+        match self.caret {
+            Caret::Paused { .. } | Caret::Blinking { .. } => {}
+            Caret::Hidden | Caret::Steady if self.suspended => self.hold_visible(cx),
+            Caret::Hidden | Caret::Steady => self.blink_from_now(cx),
         }
-        if self.paused {
-            // The pause timer resumes blinking.
-            self.visible = true;
-            return;
-        }
-        if self.blinking {
-            return;
-        }
-        // Shown at once, then toggled every interval.
-        if !self.visible {
-            self.visible = true;
-            cx.notify();
-        }
-        self.toggle_every_interval(cx);
     }
 
     pub fn stop(&mut self, cx: &mut Context<Self>) {
-        self.epoch = 0;
-        // Cancels a pause timer too, which would have cleared `paused`.
-        self._task = Task::ready(());
-        self.paused = false;
-        self.blinking = false;
         // Drawn while still: a window losing activation blurs its focused
         // input, whose caret stays drawn in the background window.
-        self.visible = true;
+        self.caret = Caret::Steady;
         cx.notify();
     }
 
     /// Stop blinking and keep the cursor drawn until the next `start`.
     pub fn hold_visible(&mut self, cx: &mut Context<Self>) {
-        self.next_epoch();
-        self._task = Task::ready(());
-        self.blinking = false;
-        // Canceling the pause timer must not leave reactivation paused.
-        self.paused = false;
-        if !self.visible {
-            self.visible = true;
+        // A paused caret is drawn steadily already.
+        let changes = matches!(self.caret, Caret::Hidden | Caret::Blinking { .. });
+        self.caret = Caret::Steady;
+        if changes {
             cx.notify();
         }
     }
@@ -103,206 +77,161 @@ impl BlinkCursor {
         }
     }
 
-    fn next_epoch(&mut self) -> usize {
-        self.epoch += 1;
-        self.epoch
-    }
-
-    /// Toggles the cursor every [`INTERVAL`] from now, in one task that
-    /// sleeps between toggles: each blink costs one timer wake and one
-    /// notification, and nothing in between.
-    fn toggle_every_interval(&mut self, cx: &mut Context<Self>) {
-        let epoch = self.next_epoch();
-        self.blinking = true;
-        self._task = cx.spawn(async move |this, cx| {
-            loop {
-                cx.background_executor().timer(INTERVAL).await;
-                let toggled = this.update(cx, |this, cx| {
-                    if this.paused || this.epoch != epoch {
-                        this.visible = true;
-                        this.blinking = false;
-                        return false;
-                    }
-                    this.visible = !this.visible;
-                    cx.notify();
-                    true
-                });
-                if !matches!(toggled, Ok(true)) {
-                    break;
-                }
-            }
-        });
+    fn blink_from_now(&mut self, cx: &mut Context<Self>) {
+        self.caret = Caret::Blinking { since: Instant::now() };
+        cx.notify();
     }
 
     pub fn visible(&self) -> bool {
-        // Keep showing the cursor if paused
-        self.paused || self.visible
+        !matches!(self.caret, Caret::Hidden)
+    }
+
+    /// How to fade the caret, or `None` to draw it steadily.
+    pub fn blink(&self) -> Option<OpacityCycle> {
+        match self.caret {
+            Caret::Blinking { since } => Some(OpacityCycle::blink(INTERVAL, since)),
+            Caret::Hidden | Caret::Steady | Caret::Paused { .. } => None,
+        }
     }
 
     /// Pause the blinking, and delay to resume the blinking.
     ///
-    /// After the delay the cursor stays visible for one full blink interval
-    /// before toggling, so it doesn't flash off immediately after a text edit.
+    /// After the delay the cursor stays visible for one full blink interval,
+    /// so it doesn't flash off immediately after a text edit.
     pub fn pause(&mut self, cx: &mut Context<Self>) {
         if self.suspended {
             self.hold_visible(cx);
             return;
         }
-        self.paused = true;
-        self.blinking = false;
-        self.visible = true;
-        cx.notify();
-
-        // Advance epoch to cancel any in-flight blink task.
-        self.next_epoch();
-        self._task = cx.spawn(async move |this, cx| {
+        let resume = cx.spawn(async move |this, cx| {
             cx.background_executor().timer(PAUSE_DELAY).await;
-
-            if let Some(this) = this.upgrade() {
-                this.update(cx, |this, cx| {
-                    this.paused = false;
-                    // Keep visible and schedule the first toggle after a full
-                    // interval so the cursor doesn't disappear right away.
-                    // Visible already (pausing showed it), so nothing changes
-                    // on screen and nothing is notified.
-                    this.visible = true;
-                    if !this.suspended {
-                        this.toggle_every_interval(cx);
-                    }
-                });
-            }
+            // Fails when the input is gone, and its caret with it.
+            this.update(cx, |this, cx| this.blink_from_now(cx)).ok();
         });
+        self.caret = Caret::Paused { _resume: resume };
+        cx.notify();
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{BlinkCursor, INTERVAL};
-    use gpui::{AppContext as _, TestAppContext};
+    use super::{BlinkCursor, INTERVAL, PAUSE_DELAY};
+    use gpui::{AppContext as _, Entity, TestAppContext};
     use std::{cell::Cell, rc::Rc};
 
-    #[gpui::test]
-    fn holding_the_cursor_visible_stops_the_blink_timer(cx: &mut TestAppContext) {
+    fn counted_cursor(cx: &mut TestAppContext) -> (Entity<BlinkCursor>, Rc<Cell<usize>>) {
         let cursor = cx.new(|_| BlinkCursor::new());
         let notifications = Rc::new(Cell::new(0));
-        let _subscription = cx.update({
+        cx.update({
             let notifications = notifications.clone();
             |cx| {
                 cx.observe(&cursor, move |_, _| {
                     notifications.set(notifications.get() + 1)
                 })
+                .detach()
             }
         });
-
-        cursor.update(cx, |cursor, cx| cursor.start(cx));
-        cx.executor().advance_clock(INTERVAL * 4);
-        cx.run_until_parked();
-        assert!(notifications.get() >= 4, "the cursor blinks while running");
-
-        cursor.update(cx, |cursor, cx| cursor.hold_visible(cx));
-        cx.run_until_parked();
-        let held_at = notifications.get();
-        cx.executor().advance_clock(INTERVAL * 20);
-        cx.run_until_parked();
-        assert_eq!(
-            notifications.get(),
-            held_at,
-            "a held cursor schedules no blinks"
-        );
-        assert!(cursor.read_with(cx, |cursor, _| cursor.visible()));
-
-        cursor.update(cx, |cursor, cx| cursor.start(cx));
-        cx.executor().advance_clock(INTERVAL * 4);
-        cx.run_until_parked();
-        assert!(notifications.get() > held_at, "start resumes blinking");
+        (cursor, notifications)
     }
 
-    #[gpui::test]
-    fn holding_a_paused_cursor_resumes_after_reactivation(cx: &mut TestAppContext) {
-        let cursor = cx.new(|_| BlinkCursor::new());
-        let notifications = Rc::new(Cell::new(0));
-        let _subscription = cx.update({
-            let notifications = notifications.clone();
-            |cx| {
-                cx.observe(&cursor, move |_, _| {
-                    notifications.set(notifications.get() + 1)
-                })
-            }
-        });
-
-        cursor.update(cx, |cursor, cx| cursor.pause(cx));
-        cursor.update(cx, |cursor, cx| cursor.hold_visible(cx));
-        cx.run_until_parked();
-        let held_at = notifications.get();
-        cx.executor().advance_clock(INTERVAL * 20);
-        cx.run_until_parked();
-        assert_eq!(notifications.get(), held_at);
-        assert!(cursor.read_with(cx, |cursor, _| cursor.visible()));
-
-        cursor.update(cx, |cursor, cx| cursor.start(cx));
-        cx.executor().advance_clock(INTERVAL * 4);
-        cx.run_until_parked();
-        assert!(notifications.get() > held_at, "reactivation resumes blinking");
+    fn painted(cursor: &Entity<BlinkCursor>, cx: &TestAppContext) -> (bool, bool) {
+        cursor.read_with(cx, |cursor, _| (cursor.visible(), cursor.blink().is_some()))
     }
 
-    #[gpui::test]
-    fn blinking_toggles_once_per_interval_and_starting_again_changes_nothing(
-        cx: &mut TestAppContext,
-    ) {
-        let cursor = cx.new(|_| BlinkCursor::new());
-        let notifications = Rc::new(Cell::new(0));
-        let _subscription = cx.update({
-            let notifications = notifications.clone();
-            |cx| {
-                cx.observe(&cursor, move |_, _| {
-                    notifications.set(notifications.get() + 1)
-                })
-            }
-        });
+    const HIDDEN: (bool, bool) = (false, false);
+    const STEADY: (bool, bool) = (true, false);
+    const BLINKING: (bool, bool) = (true, true);
 
+    /// The window blinks the caret, so an idle input wakes nothing.
+    #[gpui::test]
+    fn a_blinking_cursor_notifies_only_when_it_starts(cx: &mut TestAppContext) {
+        let (cursor, notifications) = counted_cursor(cx);
+        assert_eq!(painted(&cursor, cx), HIDDEN);
         cursor.update(cx, |cursor, cx| cursor.start(cx));
         cx.run_until_parked();
-        assert!(cursor.read_with(cx, |cursor, _| cursor.visible()), "shown at once");
-        let started = notifications.get();
+        assert_eq!((painted(&cursor, cx), notifications.get()), (BLINKING, 1));
+
         // Window activation and visibility can both report the same return.
+        let blink = cursor.read_with(cx, |cursor, _| cursor.blink());
         cursor.update(cx, |cursor, cx| cursor.start(cx));
+        cx.executor().advance_clock(INTERVAL * 20);
         cx.run_until_parked();
-        assert_eq!(notifications.get(), started, "a second start does not toggle");
-        assert!(cursor.read_with(cx, |cursor, _| cursor.visible()));
-
-        for blink in 1..=6 {
-            cx.executor().advance_clock(INTERVAL);
-            cx.run_until_parked();
-            assert_eq!(notifications.get(), started + blink, "one toggle per interval");
-            assert_eq!(
-                cursor.read_with(cx, |cursor, _| cursor.visible()),
-                blink % 2 == 0
-            );
-        }
+        assert_eq!(notifications.get(), 1, "blinking notifies nobody");
+        assert_eq!(cursor.read_with(cx, |cursor, _| cursor.blink()), blink, "nor does it start over");
 
         // A focus after a blur shows the cursor at once.
         cursor.update(cx, |cursor, cx| cursor.stop(cx));
-        assert!(cursor.read_with(cx, |cursor, _| cursor.visible()));
+        assert_eq!(painted(&cursor, cx), STEADY);
         cursor.update(cx, |cursor, cx| cursor.start(cx));
-        assert!(cursor.read_with(cx, |cursor, _| cursor.visible()));
+        assert_eq!(painted(&cursor, cx), BLINKING);
     }
 
     #[gpui::test]
-    fn stopping_during_a_pause_does_not_leave_the_cursor_paused(cx: &mut TestAppContext) {
-        let cursor = cx.new(|_| BlinkCursor::new());
+    fn a_held_cursor_is_steady_until_it_starts_again(cx: &mut TestAppContext) {
+        let (cursor, _) = counted_cursor(cx);
+        cursor.update(cx, |cursor, cx| cursor.start(cx));
+        cursor.update(cx, |cursor, cx| cursor.hold_visible(cx));
+        cx.executor().advance_clock(INTERVAL * 20);
+        cx.run_until_parked();
+        assert_eq!(painted(&cursor, cx), STEADY);
+        cursor.update(cx, |cursor, cx| cursor.start(cx));
+        assert_eq!(painted(&cursor, cx), BLINKING);
+    }
+
+    /// Typing keeps the caret drawn: each edit starts the pause again, and
+    /// the blink begins, visible, when the last one is over.
+    #[gpui::test]
+    fn an_edit_holds_the_cursor_before_it_blinks_again(cx: &mut TestAppContext) {
+        let (cursor, notifications) = counted_cursor(cx);
+        cursor.update(cx, |cursor, cx| cursor.start(cx));
+        for _ in 0..3 {
+            cursor.update(cx, |cursor, cx| cursor.pause(cx));
+            cx.executor().advance_clock(PAUSE_DELAY / 2);
+            cx.run_until_parked();
+            assert_eq!(painted(&cursor, cx), STEADY);
+        }
+        // Focus reported during the pause does not cut it short.
+        cursor.update(cx, |cursor, cx| cursor.start(cx));
+        assert_eq!(painted(&cursor, cx), STEADY);
+        let paused_at = notifications.get();
+        cx.executor().advance_clock(PAUSE_DELAY / 2);
+        cx.run_until_parked();
+        assert_eq!(painted(&cursor, cx), BLINKING);
+        assert_eq!(notifications.get(), paused_at + 1, "it is painted once more, to blink");
+    }
+
+    #[gpui::test]
+    fn holding_or_stopping_during_a_pause_cancels_it(cx: &mut TestAppContext) {
+        for hold in [true, false] {
+            let (cursor, _) = counted_cursor(cx);
+            cursor.update(cx, |cursor, cx| {
+                cursor.pause(cx);
+                if hold { cursor.hold_visible(cx) } else { cursor.stop(cx) }
+            });
+            cx.executor().advance_clock(INTERVAL * 20);
+            cx.run_until_parked();
+            assert_eq!(painted(&cursor, cx), STEADY);
+            cursor.update(cx, |cursor, cx| cursor.start(cx));
+            assert_eq!(painted(&cursor, cx), BLINKING);
+        }
+    }
+
+    /// In a background window the caret stays drawn and still, whatever is
+    /// focused or edited there.
+    #[gpui::test]
+    fn a_suspended_cursor_never_blinks(cx: &mut TestAppContext) {
+        let (cursor, _) = counted_cursor(cx);
+        cursor.update(cx, |cursor, cx| cursor.set_suspended(true, cx));
+        cursor.update(cx, |cursor, cx| cursor.start(cx));
+        assert_eq!(painted(&cursor, cx), STEADY);
+        cursor.update(cx, |cursor, cx| cursor.pause(cx));
+        cx.executor().advance_clock(PAUSE_DELAY * 2);
+        cx.run_until_parked();
+        assert_eq!(painted(&cursor, cx), STEADY);
         cursor.update(cx, |cursor, cx| {
-            cursor.start(cx);
-            cursor.pause(cx);
-            cursor.stop(cx);
+            cursor.set_suspended(false, cx);
             cursor.start(cx);
         });
-        let shown = cursor.read_with(cx, |cursor, _| cursor.visible());
-        cx.executor().advance_clock(INTERVAL);
-        cx.run_until_parked();
-        assert_ne!(
-            cursor.read_with(cx, |cursor, _| cursor.visible()),
-            shown,
-            "blinks after the pause was cut short"
-        );
+        assert_eq!(painted(&cursor, cx), BLINKING);
     }
 }
