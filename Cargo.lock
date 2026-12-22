@@ -2139,6 +2139,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "fearless_simd"
+version = "1.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f01f72121f35ff82c86494a151be666e9f76c6614e4b30a98db901247630d908"
+
+[[package]]
 name = "field-offset"
 version = "0.3.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2170,6 +2176,43 @@ dependencies = [
  "libredox",
  "windows-sys 0.59.0",
 ]
+
+[[package]]
+name = "filtra"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f4fe2f96c3e8a70b25d12e19aee14e2680d8a8655e568debdc42803873014adc"
+dependencies = [
+ "filtra_core",
+ "filtra_kernels",
+ "filtra_types",
+]
+
+[[package]]
+name = "filtra_core"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4d882e6081d3977a22432dd752f4b031e0ec36b0dc7b038dd245b48c79b59a85"
+dependencies = [
+ "filtra_types",
+]
+
+[[package]]
+name = "filtra_kernels"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "db6d702fd6fdb7ee6853aa518ede0e9eeb872f3ae0808e461d9f9c0ab2b851dc"
+dependencies = [
+ "fearless_simd",
+ "filtra_core",
+ "filtra_types",
+]
+
+[[package]]
+name = "filtra_types"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "41f1c187a92e1ee39a2e70ca7c569d53302c13ed721cce8deefe834595263d9f"
 
 [[package]]
 name = "find-msvc-tools"
@@ -2881,7 +2924,7 @@ dependencies = [
 [[package]]
 name = "gpui"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "accesskit",
  "anyhow",
@@ -2931,6 +2974,7 @@ dependencies = [
  "seahash",
  "serde",
  "serde_json",
+ "skrifa 0.50.0",
  "slotmap",
  "smallvec",
  "spin 0.10.0",
@@ -2938,7 +2982,6 @@ dependencies = [
  "taffy",
  "thiserror 2.0.14",
  "tiny-skia-path",
- "ttf-parser",
  "unicode-segmentation",
  "url",
  "usvg",
@@ -3073,7 +3116,7 @@ dependencies = [
 [[package]]
 name = "gpui-macros"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "heck 0.5.0",
  "proc-macro2",
@@ -3093,7 +3136,7 @@ dependencies = [
 [[package]]
 name = "gpui_bench_metrics"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "anyhow",
  "criterion",
@@ -3105,7 +3148,7 @@ dependencies = [
 [[package]]
 name = "gpui_derive_refineable"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3115,7 +3158,7 @@ dependencies = [
 [[package]]
 name = "gpui_http_client"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "anyhow",
  "bytes",
@@ -3133,7 +3176,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "anyhow",
  "console_error_panic_hook",
@@ -3148,7 +3191,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_apple"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "anyhow",
  "async-task",
@@ -3186,7 +3229,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_ios"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "anyhow",
  "block2 0.6.2",
@@ -3207,7 +3250,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_linux"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "accesskit",
  "accesskit_unix",
@@ -3251,7 +3294,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_macos"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "accesskit",
  "accesskit_macos",
@@ -3292,7 +3335,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_web"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -3322,7 +3365,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_windows"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "accesskit",
  "accesskit_windows",
@@ -3351,7 +3394,7 @@ dependencies = [
 [[package]]
 name = "gpui_refineable"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "gpui_derive_refineable",
 ]
@@ -3359,7 +3402,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_d3d11"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "anyhow",
  "etagere",
@@ -3375,7 +3418,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_wgpu"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -3401,7 +3444,7 @@ dependencies = [
 [[package]]
 name = "gpui_scheduler"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "async-task",
  "backtrace",
@@ -3416,7 +3459,7 @@ dependencies = [
 [[package]]
 name = "gpui_shared_string"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "schemars",
  "serde",
@@ -3426,7 +3469,7 @@ dependencies = [
 [[package]]
 name = "gpui_sum_tree"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "heapless",
  "rayon",
@@ -3435,7 +3478,7 @@ dependencies = [
 [[package]]
 name = "gpui_util"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=df1a041148ef60fa1703902c2b5489452cd4b9dc#df1a041148ef60fa1703902c2b5489452cd4b9dc"
+source = "git+https://github.com/Finityno/gpui.git?rev=4cb30f5c467f836b5901e423ce9cba951f2946f1#4cb30f5c467f836b5901e423ce9cba951f2946f1"
 dependencies = [
  "anyhow",
  "log",
@@ -3540,14 +3583,15 @@ dependencies = [
 
 [[package]]
 name = "harfrust"
-version = "0.12.0"
+version = "0.16.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c03d949a14aa089bbb282f7dd76a498a7f684428e4257202efc119ec010376f9"
+checksum = "d29463af2039b1bd7ccf60cb9f11fafbfe14b18ab6fb1790dab57aba456e155f"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
- "read-fonts 0.41.0",
+ "read-fonts 0.47.0",
  "smallvec",
+ "yoke",
 ]
 
 [[package]]
@@ -6693,13 +6737,16 @@ dependencies = [
 
 [[package]]
 name = "read-fonts"
-version = "0.41.0"
+version = "0.47.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "046a7d674daf459825b32f5062056d6882db0d2f5a479fbd76ccfc870ac18709"
+checksum = "a39d2f8f681030a7bcbbcf3e8568775ac2393afd51401a2e2133ee89e3953897"
 dependencies = [
  "bytemuck",
+ "foldhash 0.2.0",
  "font-types 0.12.7",
  "once_cell",
+ "smallvec",
+ "yoke",
 ]
 
 [[package]]
@@ -6804,11 +6851,11 @@ dependencies = [
 
 [[package]]
 name = "resvg"
-version = "0.49.0"
+version = "0.51.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1572844b6727a1bf842190e9947641a68ac44bed83f50afb4bd1407a2564bee8"
+checksum = "30b1d5d388d99fc4d575e4bb7c649638990e4468b1f4ac17ac6a92f974f96851"
 dependencies = [
- "bytemuck",
+ "filtra",
  "gif 0.14.2",
  "image-webp",
  "log",
@@ -7525,12 +7572,15 @@ dependencies = [
 
 [[package]]
 name = "skrifa"
-version = "0.44.0"
+version = "0.50.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "819ab7d62b1d3e72d9d9dea5650bac30424f9111364bb94928dbf5ecad1baa68"
+checksum = "e85ba678a6023a063d0a78c8770f1c166674ef46af13523d05eff67430f79dfe"
 dependencies = [
  "bytemuck",
- "read-fonts 0.41.0",
+ "once_cell",
+ "read-fonts 0.47.0",
+ "smallvec",
+ "yoke",
 ]
 
 [[package]]
@@ -7740,9 +7790,9 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "svgtypes"
-version = "0.16.1"
+version = "0.16.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "695b5790b3131dafa99b3bbfd25a216edb3d216dad9ca208d4657bfb8f2abc3d"
+checksum = "9f12b12995e3638c70618c1facb1ce65302f6a6f706b675f07c58a5d7391120e"
 dependencies = [
  "kurbo",
  "siphasher 1.0.1",
@@ -7899,9 +7949,9 @@ dependencies = [
 
 [[package]]
 name = "taffy"
-version = "0.16.1"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0540afe6467b1fe9ac55f748212d517f3ae349e77c00aaafb3e57095576c2c8b"
+checksum = "53d148f24fdaab91dc43a46c92c0f7e5723ed36d5a6b1f3c7bda93203420a574"
 dependencies = [
  "rustc-hash 2.1.1",
  "serde",
@@ -8998,15 +9048,16 @@ dependencies = [
 
 [[package]]
 name = "usvg"
-version = "0.49.0"
+version = "0.51.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d09b73ee83641d390ad7ffd9000f347b16eb128e437675b6ff277ea5c7fcf22c"
+checksum = "df9fda038c83cfdaa2e872e0ca3256df6e5c31961285e316e642520c66d72074"
 dependencies = [
  "base64 0.23.1",
  "data-url",
+ "filtra_types",
  "flate2",
  "fontdb 0.24.0",
- "harfrust 0.12.0",
+ "harfrust 0.16.2",
  "imagesize",
  "kurbo",
  "log",
@@ -9014,7 +9065,7 @@ dependencies = [
  "roxmltree 0.21.1",
  "simplecss",
  "siphasher 1.0.1",
- "skrifa 0.44.0",
+ "skrifa 0.50.0",
  "strict-num",
  "svgtypes",
  "tiny-skia-path",
