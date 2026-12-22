@@ -25,10 +25,10 @@ gpui-component = { path = "crates/ui", version = "0.5.1" }
 gpui-component-macros = { path = "crates/macros", version = "0.5.1" }
 gpui-component-assets = { path = "crates/assets", version = "0.5.1" }
 
-gpui = { git = "https://github.com/Finityno/gpui.git", rev = "4cb30f5c467f836b5901e423ce9cba951f2946f1" }
-gpui_platform = { git = "https://github.com/Finityno/gpui.git", rev = "4cb30f5c467f836b5901e423ce9cba951f2946f1", features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
-gpui_macros = { git = "https://github.com/Finityno/gpui.git", rev = "4cb30f5c467f836b5901e423ce9cba951f2946f1", package = "gpui-macros" }
-sum-tree = { git = "https://github.com/Finityno/gpui.git", rev = "4cb30f5c467f836b5901e423ce9cba951f2946f1", package = "gpui_sum_tree" }
+gpui = { git = "https://github.com/Finityno/gpui.git", rev = "7d933514f5b53e0cc61820347a4500c05d6393cc" }
+gpui_platform = { git = "https://github.com/Finityno/gpui.git", rev = "7d933514f5b53e0cc61820347a4500c05d6393cc", features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
+gpui_macros = { git = "https://github.com/Finityno/gpui.git", rev = "7d933514f5b53e0cc61820347a4500c05d6393cc", package = "gpui-macros" }
+sum-tree = { git = "https://github.com/Finityno/gpui.git", rev = "7d933514f5b53e0cc61820347a4500c05d6393cc", package = "gpui_sum_tree" }
 # reqwest = { version = "0.12.15-zed", package = "zed-reqwest" }
 reqwest = { git = "https://github.com/zed-industries/reqwest.git", rev = "c15662463bda39148ba154100dd44d3fba5873a4", default-features = false, features = [
     "charset",
