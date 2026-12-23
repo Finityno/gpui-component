@@ -2949,7 +2949,7 @@ dependencies = [
 [[package]]
 name = "gpui"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "accesskit",
  "anyhow",
@@ -3141,7 +3141,7 @@ dependencies = [
 [[package]]
 name = "gpui-macros"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "heck 0.5.0",
  "proc-macro2",
@@ -3161,7 +3161,7 @@ dependencies = [
 [[package]]
 name = "gpui_bench_metrics"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "anyhow",
  "criterion",
@@ -3173,7 +3173,7 @@ dependencies = [
 [[package]]
 name = "gpui_derive_refineable"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3183,7 +3183,7 @@ dependencies = [
 [[package]]
 name = "gpui_http_client"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "anyhow",
  "bytes",
@@ -3200,7 +3200,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "anyhow",
  "console_error_panic_hook",
@@ -3215,7 +3215,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_apple"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "anyhow",
  "async-task",
@@ -3247,7 +3247,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_ios"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "anyhow",
  "block2 0.6.2",
@@ -3269,7 +3269,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_linux"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "accesskit",
  "accesskit_unix",
@@ -3312,7 +3312,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_macos"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "accesskit",
  "accesskit_macos",
@@ -3353,7 +3353,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_web"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -3383,7 +3383,7 @@ dependencies = [
 [[package]]
 name = "gpui_platform_windows"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "accesskit",
  "accesskit_windows",
@@ -3412,7 +3412,7 @@ dependencies = [
 [[package]]
 name = "gpui_refineable"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "gpui_derive_refineable",
 ]
@@ -3420,7 +3420,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_d3d11"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "anyhow",
  "etagere",
@@ -3436,7 +3436,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_metal"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "anyhow",
  "block2 0.6.2",
@@ -3461,7 +3461,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_wgpu"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -3488,7 +3488,7 @@ dependencies = [
 [[package]]
 name = "gpui_scheduler"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "async-task",
  "backtrace",
@@ -3503,7 +3503,7 @@ dependencies = [
 [[package]]
 name = "gpui_shared_string"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "schemars",
  "serde",
@@ -3513,7 +3513,7 @@ dependencies = [
 [[package]]
 name = "gpui_sum_tree"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "heapless",
  "rayon",
@@ -3522,7 +3522,7 @@ dependencies = [
 [[package]]
 name = "gpui_util"
 version = "0.3.0"
-source = "git+https://github.com/Finityno/gpui.git?rev=4015a72293c9514df328581517a2c84037817985#4015a72293c9514df328581517a2c84037817985"
+source = "git+https://github.com/Finityno/gpui.git?rev=4ffbe239c9b45f7032e3deb1078a2740b5786566#4ffbe239c9b45f7032e3deb1078a2740b5786566"
 dependencies = [
  "anyhow",
  "log",
